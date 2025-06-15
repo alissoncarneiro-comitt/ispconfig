@@ -85,8 +85,9 @@ bash "$INSTALL_SCRIPT" \
   --use-nginx \
   --no-mail \
   --no-roundcube \
+  --no-quota \
   --no-mailman \
-  --use-ftp-ports=40110-40210 \
+  --use-ftp-ports=20,21,22,25,53,80,110,143,443,465,587,993,995,3306,8080,8081,10000,40110:40210 \
   --i-know-what-i-am-doing \
   --autoinstall=autoinstall.ini
   
