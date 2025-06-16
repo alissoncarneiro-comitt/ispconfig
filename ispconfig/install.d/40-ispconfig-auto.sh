@@ -1,30 +1,35 @@
-#!/usr/bin/env bash
 set -euo pipefail
-source env.sh
+export DEBIAN_FRONTEND=noninteractive
 
-# Permite forçar reinstalação com FORCE_INSTALL=1
+source env.sh         
+
+validate_hostname() {
+  [[ $1 =~ ^([a-zA-Z0-9]+(-[a-zA-Z0-9]+)*\.)+[a-zA-Z]{2,}$ ]] \
+    || err "Hostname inválido: '$1' (use FQDN ex.: panel.example.local)"
+}
+
 if [[ -f "$INSTALL_FLAG" && "${FORCE_INSTALL:-0}" != "1" ]]; then
-  echo "ISPConfig já instalado (flag $INSTALL_FLAG presente). Para forçar, exporte FORCE_INSTALL=1 e execute novamente."
+  info "ISPConfig já instalado (flag $INSTALL_FLAG). Exporte FORCE_INSTALL=1 para reinstalar."
   exit 0
 elif [[ "${FORCE_INSTALL:-0}" == "1" ]]; then
-  echo "FORCE_INSTALL detectado, removendo flag existente..."
-  rm -f "$INSTALL_FLAG"
+  info "FORCE_INSTALL detectado; removendo flag..." && rm -f "$INSTALL_FLAG"
 fi
 
-# Clona o autoinstaller ISPConfig
-TMPDIR="/tmp/ispconfig-autoinstaller"
+TMPDIR=/tmp/ispconfig-autoinstaller
 rm -rf "$TMPDIR"
-echo "➤ Clonando autoinstaller ISPConfig..."
-git clone https://git.ispconfig.org/ispconfig/ispconfig-autoinstaller.git "$TMPDIR"
+info "Clonando autoinstaller..."
+git clone --depth 1 https://git.ispconfig.org/ispconfig/ispconfig-autoinstaller.git "$TMPDIR"
 cd "$TMPDIR"
 
-# Gera autoinstall.ini com flags desejadas
-echo "➤ Gerando autoinstall.ini"
+# ---------- gerar autoinstall.ini ----------
+FQDN=$(hostname -f); validate_hostname "$FQDN"
+
+info "Gerando autoinstall.ini"
 cat > autoinstall.ini <<EOF
 [install]
 language=en
 install_mode=standard
-hostname=$(hostname -f)
+hostname=$FQDN
 mysql_hostname=localhost
 mysql_root_password=${MYSQL_ROOT_PASSWORD}
 mysql_database=dbispconfig
@@ -46,7 +51,7 @@ use_dashboard=y
 auto_configure_ssl=y
 EOF
 
-# Instala pacotes de sistema necessários antes do autoinstaller
+info "Instalando pacotes auxiliares..."
 echo "➤ Instalando pacotes para suporte às flags..."
 declare -A PKG_MAP=(
   [use_pureftpd]=pure-ftpd
@@ -77,21 +82,21 @@ else
   exit 1
 fi
 
-# Executa o autoinstaller com flags de linha de comando
-echo "➤ Executando instalador $(basename "$INSTALL_SCRIPT")..."
+
+# ---------- executar instalador ----------
+info "Executando $(basename "$INSTALL_SCRIPT") — aguarde..."
 bash "$INSTALL_SCRIPT" \
   --channel=stable \
   --lang=en \
   --use-nginx \
   --no-mail \
   --no-roundcube \
-  --no-quota \
   --no-mailman \
-  --use-ftp-ports=20,21,22,25,53,80,110,143,443,465,587,993,995,3306,8080,8081,10000,40110:40210 \
+  --use-ftp-ports=40110-40210 \
   --i-know-what-i-am-doing \
   --autoinstall=autoinstall.ini
   
-# Limpa pools default e reinicia PHP-FPM
+
 echo "➤ Limpando pools default e reiniciando PHP-FPM"
 for ver in 8.2 8.3 8.4; do
   rm -f /etc/php/${ver}/fpm/pool.d/www.conf || true
