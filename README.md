@@ -30,6 +30,7 @@ Credenciais geradas (ISPConfig, MariaDB, Redis): `/root/.ispconfig-credentials` 
 | 15 firewall | ufw (dono único; autoinstaller roda com `--no-firewall`): 80/443/21/FTP passivo/53; SSH, 8080, 8081 só `ADMIN_IPS` |
 | 19 reboot-gate | se o `full-upgrade` trouxe kernel novo, pausa (exit 75): reinicie e rode `./install.sh` de novo |
 | 20 ispconfig | `get.ispconfig.org` com `--use-nginx --use-php=8.4,8.5 --monit`, SSH hardening (se houver chave), unattended-upgrades; grava `/root/.my.cnf` |
+| 25 close-services | Monit web (2812), Managesieve (4190) e bind9 (53) só em localhost (2ª camada além do ufw). Dovecot 2.4 só lê `99-ispconfig-custom-config.conf` e a chave é `listen` |
 | 30 mariadb | `99-hosting.cnf` calculado pela RAM; durabilidade total; só localhost |
 | 40 php | extensões via apt (`PHP_EXTENSIONS`: bcmath gmp intl mbstring xml curl soap zip gd sqlite3 pgsql mysql apcu yaml mongodb igbinary imagick) + `99-hosting.ini`: `max_execution_time` 300s, upload 100M, OPcache 512M (compartilhado entre os sites da versão), JIT, realpath cache, `expose_php=Off`, timezone |
 | 50 nginx | gzip + Brotli (pacote Debian), cache de navegador por tipo, `open_file_cache`, zona FastCGI cache, snippets |
