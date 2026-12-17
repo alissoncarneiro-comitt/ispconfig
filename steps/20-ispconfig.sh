@@ -18,7 +18,7 @@ info "get.ispconfig.org sha256: $(sha256sum "$AI" | cut -d' ' -f1)"
 args=(--use-nginx "--use-php=${PHP_VERSIONS}" --lang=en --channel=stable
       "--use-ftp-ports=${FTP_PASV_RANGE}" --no-ntp --no-firewall --unattended-upgrades=autoclean
       --i-know-what-i-am-doing)
-[[ "$INSTALL_MAIL" == "y" ]] || args+=(--no-mail --no-roundcube)
+if [[ "$INSTALL_MAIL" == "y" ]]; then [[ "$WEBMAIL" == "y" ]] || args+=(--no-roundcube); else args+=(--no-mail --no-roundcube); fi
 [[ "$INSTALL_DNS"  == "y" ]] || args+=(--no-dns)
 if [[ "$INSTALL_MONIT" == "y" ]]; then
   args+=(--monit); [[ -n "$MONIT_ALERT_EMAIL" ]] && args+=("--monit-alert-email=${MONIT_ALERT_EMAIL}")

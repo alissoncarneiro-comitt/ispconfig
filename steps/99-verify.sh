@@ -12,6 +12,12 @@ for s in nginx mariadb redis-server redis-server@queue fail2ban chrony ufw thp-m
 for v in $(php_versions_list); do chk "php$v-fpm ativo" systemctl is-active --quiet "php$v-fpm"; done
 [[ "$INSTALL_DNS" == "y" ]] && chk "bind9 ativo" systemctl is-active --quiet named
 [[ "$INSTALL_MONIT" == "y" ]] && chk "monit ativo" systemctl is-active --quiet monit
+if [[ "$INSTALL_MAIL" == "y" ]]; then for s in postfix dovecot rspamd; do chk "$s ativo" systemctl is-active --quiet "$s"; done; fi
+[[ "$INSTALL_DOCKER" == "y" ]] && chk "docker ativo" systemctl is-active --quiet docker
+[[ "$INSTALL_PM2" == "y" ]] && chk "pm2 ativo" systemctl is-active --quiet pm2-pm2app
+if [[ "$INSTALL_MONITORING" == "y" ]]; then for s in prometheus prometheus-node-exporter prometheus-mysqld-exporter prometheus-nginx-exporter prometheus-redis-exporter grafana-server; do chk "$s ativo" systemctl is-active --quiet "$s"; done
+  chk "monitoring so em localhost" bash -c "! ss -ltnH | awk '{print \$4}' | grep -E '^(0\\.0\\.0\\.0|\\[::\\]|\\*):(9090|9100|9104|9113|9121|3030)\$'"; fi
+[[ "$CLOUDFLARE" == "y" ]] && chk "Cloudflare real-IP configurado" test -s /etc/nginx/conf.d/05-cloudflare-realip.conf
 
 info "Configuracao"
 chk "nginx -t" nginx -t
@@ -34,7 +40,11 @@ mysql_root -N -e "SELECT CONCAT('  ',name,' -> ',php_fpm_init_script) FROM dbisp
   || warn "nao consegui ler server_php (confira System > Additional PHP Versions no painel)"
 
 info "Memoria"; free -h | sed 's/^/  /'; swapon --show | sed 's/^/  /'
-info "Portas publicas (esperado: 22/80/443/21/53/8080/8081)"
+if [[ "$INSTALL_DOCKER" == "y" ]] && command -v docker >/dev/null; then
+  pub=$(docker ps --format '{{.Names}} {{.Ports}}' | grep -E '(0\.0\.0\.0|\[::\]):[0-9]+->' || true)
+  if [[ -n "$pub" ]]; then warn "Containers com porta aberta ao mundo (ufw NAO protege): $pub"; fi
+fi
+info "Portas publicas (esperado: 22/80/443/21/53/8080/8081 + mail 25/110/143/465/587/993/995)"
 ss -ltnH | awk '$4 !~ /^(127\.|\[::1\])/ {print "  " $4}' | sort -u
 
 info "Cache de browser (cabecalho esperado: Cache-Control/Expires em .css/.js/imagens)"

@@ -8,7 +8,22 @@ ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 
 # Portas publicas
-for p in 80/tcp 443/tcp 21/tcp "${FTP_PASV_RANGE/-/:}/tcp"; do ufw allow "$p" >/dev/null; done
+for p in 21/tcp "${FTP_PASV_RANGE/-/:}/tcp"; do ufw allow "$p" >/dev/null; done
+if [[ "$CLOUDFLARE_ONLY" == "y" ]]; then
+  # 80/443 so a partir da Cloudflare (lista oficial). Falha forte para nao abrir/fechar por engano.
+  for fam in ips-v4 ips-v6; do
+    list=$(curl -fsS --max-time 20 "https://www.cloudflare.com/${fam}") || err "Nao consegui baixar ${fam} da Cloudflare"
+    while read -r cidr; do
+      [[ $cidr =~ ^[0-9a-fA-F:.]+/[0-9]+$ ]] || err "CIDR invalido da Cloudflare: $cidr"
+      ufw allow from "$cidr" to any port 80,443 proto tcp >/dev/null
+    done <<<"$list"
+  done
+else
+  ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
+fi
+if [[ "$INSTALL_MAIL" == "y" ]]; then
+  for p in 25 110 143 465 587 993 995; do ufw allow "${p}/tcp" >/dev/null; done
+fi
 if [[ "$INSTALL_DNS" == "y" ]]; then ufw allow 53/tcp >/dev/null; ufw allow 53/udp >/dev/null; fi
 
 # Administrativas: SSH, painel 8080, apps 8081 (phpMyAdmin)

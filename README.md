@@ -32,9 +32,13 @@ Credenciais geradas (ISPConfig, MariaDB, Redis): `/root/.ispconfig-credentials` 
 | 30 mariadb | `99-hosting.cnf` calculado pela RAM; durabilidade total; só localhost |
 | 40 php | extensões via apt (`PHP_EXTENSIONS`: bcmath gmp intl mbstring xml curl soap zip gd sqlite3 pgsql mysql apcu yaml mongodb igbinary imagick) + `99-hosting.ini`: OPcache 256M, JIT, realpath cache, `expose_php=Off`, timezone |
 | 50 nginx | gzip + Brotli (pacote Debian), cache de navegador por tipo, `open_file_cache`, zona FastCGI cache, snippets |
+| 52 cloudflare | `CF-Connecting-IP` como IP real (ranges oficiais, só para conexões da CF); `CLOUDFLARE_ONLY=y` limita 80/443 à CF; atualização semanal |
 | 55 redis | **2 instâncias com senha**, só localhost: **cache** `:6379` (allkeys-lru, sem persistência) e **filas** `:6380` (noeviction + AOF); `php-redis`, `igbinary` |
 | 60 fail2ban | sshd + recidive, backend systemd |
 | 70 backup | rclone **crypt** + dump de bancos + retenção, cron 03:00 |
+| 80 docker | `docker.io` + compose (opcional). **Portas publicadas ignoram o ufw** → `-p 127.0.0.1:PORTA:PORTA` |
+| 85 pm2 | Node + PM2 com usuário próprio (opcional, `INSTALL_PM2=y`) |
+| 90 monitoring | Prometheus + exporters (node, mysql, nginx, redis) do Debian + Grafana (repo oficial), **tudo em 127.0.0.1** |
 | 99 verify | checagens (serviços, `nginx -t`, `php-fpm -t`, portas públicas, BBR, gzip) |
 
 ## Economia de banda e cache (resumo; detalhes em `docs/TUNING.md`)
@@ -45,6 +49,20 @@ Credenciais geradas (ISPConfig, MariaDB, Redis): `/root/.ispconfig-credentials` 
 - **OPcache + realpath cache + Redis (cache e filas)** para reduzir CPU/disco do PHP.
 - **HTTP/2 / HTTP/3**: nginx 1.26 do Debian tem `http_v3`; habilite HTTP/2 por site no painel.
 - Maior alavanca restante: **CDN na frente** (Cloudflare etc.) para estáticos.
+
+## Mail, Cloudflare, Docker, PM2
+
+- **Mail** (`INSTALL_MAIL=y`): Postfix + Dovecot + Rspamd (+ Roundcube com `WEBMAIL=y`) pelo ISPConfig; portas 25/110/143/465/587/993/995 abertas. Requisitos de entregabilidade (rDNS/PTR, SPF/DKIM/DMARC, porta 25 liberada pelo provedor) em `docs/MAIL.md`.
+- **Cloudflare**: `A`/`AAAA` dos sites podem ficar **laranja** (proxy). **Painel, `mail.`, `imap`, `smtp`, FTP e o hostname do servidor = nuvem cinza (DNS only)** — a CF não faz proxy de mail/FTP. O passo 52 repassa o IP real do visitante para logs e Fail2Ban. Com a CF comprimindo/cacheando, o Brotli/gzip na origem ainda vale para o tráfego CF↔origem.
+- **Docker**: use `-p 127.0.0.1:PORTA:PORTA` e publique pelo nginx do ISPConfig (proxy). O verify avisa se houver container exposto.
+- **PM2** é um gerenciador de processos para apps **Node.js** (reinicia em falha, sobe no boot, logs). O servidor antigo tinha uma app Node na porta 3000 sob PM2. Se você não sabe se precisa, deixe `INSTALL_PM2=n`; pergunte à equipe da app. Se ligar, ela roda como `pm2app` (não root) e é exposta pelo nginx com `snippets/node-proxy.conf`.
+
+## nginx: por que não compilar
+
+Cada módulo que você pedia existe como **pacote Debian** (`libnginx-mod-http-*`), então nada é compilado:
+Brotli ✔, headers-more ✔, WebDAV (`dav-ext`) ✔, NJS (`js`) ✔, GeoIP2 ✔ (precisa da base MaxMind, por sua conta), HTTP/2 e HTTP/3 ✔ (o nginx 1.26 do Debian tem `http_v3`).
+Não há pacote para **ngx_pagespeed** (descontinuado pelo Google) — use CDN/Cloudflare para otimizar imagens/JS/CSS.
+Motivo de abandonar o build: o ISPConfig espera o nginx do Debian (paths/serviço), compilado à mão não recebe patch de CVE nem permite `ispconfig_update`, e o OpenSSL fixado ficava desatualizado.
 
 ## Memória e paginação (passo 12)
 
@@ -58,8 +76,9 @@ Num host com muita RAM e vários serviços (MariaDB, PHP-FPM, Redis, cache de di
 
 ## Extensões PHP
 
-Instaladas por versão via apt (Sury) conforme `PHP_EXTENSIONS`; pacotes inexistentes para 8.5 são avisados e ignorados.
-**Fora do padrão de propósito:** `xdebug` (lento e inseguro em produção — só em dev), `swoole/rdkafka/grpc` (compilação PECL pesada; só se uma app realmente precisar, via `pecl` num passo à parte) e `ionCube` (só para scripts legados protegidos).
+Instaladas por versão via apt (Sury) conforme `PHP_EXTENSIONS`; pacote inexistente é avisado e ignorado.
+`swoole`, `rdkafka`, `grpc`, `memcached` e `xdebug` **existem como pacote Sury para 8.4 e 8.5** (verificado): ligue em `PHP_EXTRA_EXTENSIONS="swoole rdkafka grpc"`.
+`xdebug` é instalado **desativado** (`phpenmod -v 8.4 xdebug` só em dev). **ionCube** não tem pacote: só para scripts legados, instalação manual.
 
 ## Decisões de arquitetura
 
@@ -72,7 +91,6 @@ Instaladas por versão via apt (Sury) conforme `PHP_EXTENSIONS`; pacotes inexist
 
 Veja `docs/MIGRATION.md` e `migration/backup-old-server.sh`.
 
-## Pendente / fase 2
+## Pendente
 
-- `monitoring/` (Prometheus/Grafana/exporters) é do projeto anterior e **ainda não foi revisado** (versões antigas, sem checksum): não faz parte do `install.sh`.
 - Validar numa VM Debian 13: registro de PHP 8.4/8.5 em *System → Additional PHP versions*, jails do fail2ban para pure-ftpd/painel.

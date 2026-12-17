@@ -9,10 +9,12 @@ for v in $(php_versions_list); do
   info "PHP $v"
   # extensoes via apt (Sury): so instala o que existir para esta versao
   exts=(); missing=()
-  for e in $PHP_EXTENSIONS; do
+  for e in $PHP_EXTENSIONS $PHP_EXTRA_EXTENSIONS; do
     if pkg_available "php${v}-${e}"; then exts+=("php${v}-${e}"); else missing+=("$e"); fi
   done
   [[ ${#exts[@]} -gt 0 ]] && apt_install "${exts[@]}"
+  # xdebug (se pedido) fica DESATIVADO: ative so em dev com  phpenmod -v $v xdebug
+  if dpkg -s "php${v}-xdebug" >/dev/null 2>&1; then phpdismod -v "$v" xdebug 2>/dev/null || true; fi
   [[ ${#missing[@]} -gt 0 ]] && warn "PHP $v sem pacote para: ${missing[*]} (ignorado)"
   tmp=$(mktemp); sed "s|@TIMEZONE@|${TIMEZONE}|g;s|@VERSION@|${v}|g" "$src" > "$tmp"
   for sapi in fpm cli; do
