@@ -53,8 +53,11 @@ curl -fsSL https://apt.grafana.com/gpg.key | gpg --dearmor --yes -o /etc/apt/key
 echo 'deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main' > /etc/apt/sources.list.d/grafana.list
 apt-get update -qq; apt_install grafana
 # /etc/default/grafana-server do pacote define DATA_DIR/LOG_DIR etc.: nao sobrescrever (restaura se ja foi estragado)
-grep -q '^GRAFANA_USER' /etc/default/grafana-server 2>/dev/null || \
-  apt-get install -y -qq --reinstall -o Dpkg::Options::=--force-confmiss -o Dpkg::Options::=--force-confnew grafana
+if ! grep -q '^GRAFANA_USER' /etc/default/grafana-server 2>/dev/null; then
+  gtmp=$(mktemp -d); ( cd "$gtmp" && apt-get download grafana >/dev/null 2>&1 \
+    && dpkg-deb --fsys-tarfile grafana_*.deb | tar -xO ./etc/default/grafana-server > /etc/default/grafana-server ) || warn "nao restaurou /etc/default/grafana-server"
+  rm -rf "$gtmp"
+fi
 install -d /etc/systemd/system/grafana-server.service.d
 printf '[Service]\nEnvironment=GF_SERVER_HTTP_ADDR=127.0.0.1\nEnvironment=GF_SERVER_HTTP_PORT=3030\n' > /etc/systemd/system/grafana-server.service.d/local.conf
 install -d /etc/grafana/provisioning/datasources
