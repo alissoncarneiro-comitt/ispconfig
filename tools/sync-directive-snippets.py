@@ -12,6 +12,8 @@ SNIPS = {
     "center-ao (WordPress)": ["sites/center-ao.conf"],
     "cursoieps (WordPress)": ["sites/cursoieps.conf"],
     "area-do-aluno (app PHP)": ["sites/area-do-aluno.conf"],
+    "nvraq (site estatico)": ["sites/nvraq.conf"],
+    "spday (Node/PM2)": ["sites/spday.conf"],
 }
 INC = re.compile(r"^\s*include\s+" + re.escape(BASE) + r"([^;\s]+);\s*$")
 
@@ -45,6 +47,9 @@ for title, parts in SNIPS.items():
     print("%-24s %5d bytes  blacklist OK" % (title, len(text)))
     if dry: continue
     n = sql("select count(*) from directive_snippets where name='%s' and type='nginx'" % title.replace("'", "''")).strip()
-    if n != "1": raise SystemExit("snippet '%s' nao existe no painel (crie vazio e rode de novo)" % title)
+    if n == "0":
+        sql("insert into directive_snippets (sys_userid,sys_groupid,sys_perm_user,sys_perm_group,sys_perm_other,name,type,snippet,customer_viewable,active) "
+            "values (1,1,'riud','riud','','%s','nginx','','y','y')" % title.replace("'", "''"))
+    elif n != "1": raise SystemExit("snippet '%s' duplicado no painel" % title)
     sql("update directive_snippets set snippet=UNHEX('%s') where name='%s' and type='nginx'" % (text.encode().hex(), title.replace("'", "''")))
 print("ok" if not dry else "dry-run: nada gravado")
