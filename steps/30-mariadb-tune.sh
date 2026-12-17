@@ -8,6 +8,11 @@ ram=$(ram_mb)
 bp=$(( ram * DB_RAM_PERCENT / 100 )); [[ $bp -lt 256 ]] && bp=256
 # regra pratica: log de redo ~ 1/12 do buffer pool, entre 256M e 2G
 log=$(( bp / 12 )); [[ $log -lt 256 ]] && log=256; [[ $log -gt 2048 ]] && log=2048
+# Disco do / : SSD/NVMe (rotational=0) aguenta muito mais I/O de background que HDD
+src=$(findmnt -no SOURCE / || true); disk=$(lsblk -no pkname "$src" 2>/dev/null | head -1 || true)
+rot=$(cat "/sys/block/${disk}/queue/rotational" 2>/dev/null || echo 1)
+if [[ "$rot" == "0" ]]; then iocap=2000; iocapmax=6000; else iocap=200; iocapmax=400; fi
+info "Disco ${disk:-?} rotational=${rot} -> io_capacity ${iocap}/${iocapmax}"
 info "RAM ${ram}MB -> buffer_pool ${bp}M, redo log ${log}M, max_connections ${DB_MAX_CONNECTIONS}"
 
 [[ -f $DEST ]] && cp -a "$DEST" "${DEST}.bak"
@@ -22,6 +27,8 @@ innodb_buffer_pool_size        = ${bp}M
 innodb_log_file_size           = ${log}M
 innodb_log_buffer_size         = 64M
 innodb_flush_log_at_trx_commit = 1
+innodb_io_capacity             = ${iocap}
+innodb_io_capacity_max         = ${iocapmax}
 
 # Conexoes / memoria por sessao (valores por-conexao ficam baixos de proposito)
 max_connections                = ${DB_MAX_CONNECTIONS}
@@ -35,7 +42,7 @@ read_rnd_buffer_size           = 1M
 table_open_cache               = 4000
 table_definition_cache         = 2000
 open_files_limit               = 65535
-key_buffer_size                = 32M
+key_buffer_size                = 128M   # tabelas MyISAM legadas de sites antigos
 
 performance_schema             = ON
 slow_query_log                 = ON
@@ -43,6 +50,20 @@ slow_query_log_file            = /var/log/mysql/slow.log
 long_query_time                = 2
 CNF
 install -d -o mysql -g adm -m 0750 /var/log/mysql
+cat > /etc/logrotate.d/mariadb-slow <<'LR'
+/var/log/mysql/slow.log {
+    weekly
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 640 mysql adm
+    postrotate
+        /usr/bin/mariadb-admin --defaults-file=/root/.my.cnf flush-slow-log >/dev/null 2>&1 || true
+    endscript
+}
+LR
 systemctl restart mariadb || true
 sleep 3
 if ! systemctl is-active --quiet mariadb; then

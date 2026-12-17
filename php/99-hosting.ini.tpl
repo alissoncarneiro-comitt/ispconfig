@@ -1,7 +1,8 @@
 ; Gerado por ispconfig-stack para PHP @VERSION@
 expose_php = Off
 date.timezone = @TIMEZONE@
-memory_limit = 256M
+memory_limit = 256M          ; por site: ajuste no painel (PHP settings) se precisar
+max_input_vars = 5000        ; WooCommerce/menus do WordPress estouram o padrao de 1000
 max_execution_time = 60
 upload_max_filesize = 64M
 post_max_size = 64M
@@ -16,9 +17,10 @@ realpath_cache_ttl = 600
 ; OPcache compartilhado entre todos os sites da versao
 opcache.enable = 1
 opcache.enable_cli = 0
-opcache.memory_consumption = 256
-opcache.interned_strings_buffer = 32
-opcache.max_accelerated_files = 50000
+; OPcache e UM por versao do PHP, dividido entre TODOS os sites dessa versao
+opcache.memory_consumption = 512
+opcache.interned_strings_buffer = 64
+opcache.max_accelerated_files = 100000
 opcache.validate_timestamps = 1
 opcache.revalidate_freq = 10
 opcache.save_comments = 1
