@@ -14,7 +14,7 @@ for v in $(php_versions_list); do chk "php$v-fpm ativo" systemctl is-active --qu
 [[ "$INSTALL_MONIT" == "y" ]] && chk "monit ativo" systemctl is-active --quiet monit
 if [[ "$INSTALL_MAIL" == "y" ]]; then for s in postfix dovecot rspamd; do chk "$s ativo" systemctl is-active --quiet "$s"; done; fi
 [[ "$INSTALL_DOCKER" == "y" ]] && chk "docker ativo" systemctl is-active --quiet docker
-[[ "$INSTALL_PM2" == "y" ]] && chk "pm2 ativo" systemctl is-active --quiet pm2-pm2app
+[[ "$INSTALL_PM2" == "y" ]] && chk "pm2 habilitado no boot (sobe com o 1o app salvo)" systemctl is-enabled --quiet pm2-pm2app
 if [[ "$INSTALL_MONITORING" == "y" ]]; then for s in prometheus prometheus-node-exporter prometheus-mysqld-exporter prometheus-nginx-exporter prometheus-redis-exporter grafana-server; do chk "$s ativo" systemctl is-active --quiet "$s"; done
   chk "monitoring so em localhost" bash -c "! ss -ltnH | awk '{print \$4}' | grep -E '^(0\\.0\\.0\\.0|\\[::\\]|\\*):(9090|9100|9104|9113|9121|3030)\$'"; fi
 [[ "$CLOUDFLARE" == "y" ]] && chk "Cloudflare real-IP configurado" test -s /etc/nginx/conf.d/05-cloudflare-realip.conf

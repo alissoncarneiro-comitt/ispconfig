@@ -34,6 +34,7 @@ Description=THP madvise (ispconfig-stack)
 After=sysinit.target local-fs.target
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 ExecStart=/bin/sh -c 'echo madvise > /sys/kernel/mm/transparent_hugepage/enabled; echo madvise > /sys/kernel/mm/transparent_hugepage/defrag'
 [Install]
 WantedBy=multi-user.target
