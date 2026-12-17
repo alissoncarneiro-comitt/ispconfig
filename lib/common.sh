@@ -22,7 +22,7 @@ load_env() {
   # shellcheck disable=SC1090
   source "$f"
   : "${SERVER_FQDN:?}" "${TIMEZONE:=America/Sao_Paulo}" "${PHP_VERSIONS:=8.4,8.5}"
-  : "${INSTALL_MAIL:=y}" "${INSTALL_DNS:=y}" "${INSTALL_MONIT:=n}" "${SSH_PORT:=22}"
+  : "${INSTALL_MAIL:=y}" "${INSTALL_DNS:=n}" "${INSTALL_MONIT:=y}" "${SSH_PORT:=22}"
   : "${ADMIN_IPS:=}" "${FTP_PASV_RANGE:=40110-40210}" "${DB_RAM_PERCENT:=40}"
   : "${DB_MAX_CONNECTIONS:=300}" "${REDIS_MAXMEMORY:=1gb}" "${FASTCGI_CACHE_SIZE:=2g}"
   : "${PHP_EXTENSIONS:=bcmath gmp intl mbstring xml curl soap zip gd sqlite3 pgsql mysql apcu yaml mongodb igbinary imagick}"
