@@ -30,7 +30,9 @@ grep -qE 'include\s+/etc/nginx/conf\.d/\*\.conf' "$NG" || err "nginx.conf nao in
 
 install -d /var/cache/nginx/fastcgi /var/cache/nginx/wordpress -o www-data -g www-data
 install -d /etc/nginx/snippets/ispconfig-stack
+install -d /etc/nginx/snippets/ispconfig-stack/sites
 install -m 0644 "${ROOT_DIR}"/nginx/snippets/*.conf /etc/nginx/snippets/ispconfig-stack/
+install -m 0644 "${ROOT_DIR}"/nginx/snippets/sites/*.conf /etc/nginx/snippets/ispconfig-stack/sites/
 
 rollback() { warn "nginx -t falhou; revertendo."; nginx -t 2>&1 | tail -5 >&2 || true
   cp -a "$BK" "$NG"; rm -f /etc/nginx/conf.d/{10-hosting,20-brotli,30-fastcgi-cache,40-status}.conf; nginx -t && systemctl reload nginx; err "tuning nginx revertido"; }
