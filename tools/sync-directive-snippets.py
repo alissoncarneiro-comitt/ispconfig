@@ -11,6 +11,7 @@ SNIPS = {
     "Laravel": ["laravel.conf"],
     "center-ao (WordPress)": ["sites/center-ao.conf"],
     "cursoieps (WordPress)": ["sites/cursoieps.conf"],
+    "area-do-aluno (app PHP)": ["sites/area-do-aluno.conf"],
 }
 INC = re.compile(r"^\s*include\s+" + re.escape(BASE) + r"([^;\s]+);\s*$")
 
