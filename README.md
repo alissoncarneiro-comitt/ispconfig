@@ -66,6 +66,9 @@ Brotli ✔, headers-more ✔, WebDAV (`dav-ext`) ✔, NJS (`js`) ✔, GeoIP2 ✔
 Não há pacote para **ngx_pagespeed** (descontinuado pelo Google) — use CDN/Cloudflare para otimizar imagens/JS/CSS.
 Motivo de abandonar o build: o ISPConfig espera o nginx do Debian (paths/serviço), compilado à mão não recebe patch de CVE nem permite `ispconfig_update`, e o OpenSSL fixado ficava desatualizado.
 
+## Segurança da restauração
+O servidor antigo mostra indício de malware (cron executando um PHP de nome aleatório em `wp-includes` do `web21`). **Escaneie o backup antes de restaurar**: `tools/scan-sites.sh` e `docs/SECURITY-RESTORE.md`.
+
 ## Memória e paginação (passo 12)
 
 Num host com muita RAM e vários serviços (MariaDB, PHP-FPM, Redis, cache de disco do nginx):
