@@ -20,7 +20,9 @@ for dir in "$SRC"/*/; do
     echo "   AVISO: extracao com erros (ver erros.txt)" | tee -a "$REL"; fi
   find "$w" -type f \( \
       -name wp-helper.php -o -name autoload_real_default.php -o -name ini_autoload_real_default.php -o -name 9pySeP.php \
-      -o -path '*/uploads/js_composer/dropdown.php' -o -path '*/uploads/thim-import-demo/input.php' \) \
+      -o -path '*/uploads/js_composer/dropdown.php' -o -path '*/uploads/thim-import-demo/input.php' \
+      -o -name xleet-shell.php -o -name class-wordpress-cloud.php -o -name class-wp-matchesmapregex-meta.php \
+      -o -name IDNAEncoder-stream.php -o -path '*/uploads/2018/randvalinterface_helper.php' \) \
     -print -delete | sed "s#^$w/#   removido: #" | tee -a "$REL"
   tar -czf "$DST/$site/$(basename "$a" .tar.gz)-LIMPO.tar.gz" -C "$w" . && echo "   gerado: $site/$(basename "$a" .tar.gz)-LIMPO.tar.gz" | tee -a "$REL"
   rm -rf "$w"
