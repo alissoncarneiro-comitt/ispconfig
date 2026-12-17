@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 require_root; load_env
 [[ "$INSTALL_DOCKER" == "y" ]] || { info "INSTALL_DOCKER=n; pulando."; exit 0; }
-apt_install docker.io docker-compose
+apt_install docker.io docker-cli docker-compose
 install -d /etc/docker
 cat > /etc/docker/daemon.json <<'JSON'
 {
