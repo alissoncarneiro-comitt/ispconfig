@@ -31,6 +31,9 @@ chk "Redis queue exige senha" bash -c "redis-cli -p 6380 ping 2>&1 | grep -q NOA
 chk "zram ativo" bash -c "swapon --show=NAME --noheadings | grep -q zram"
 chk "THP = madvise" bash -c "grep -q '\\[madvise\\]' /sys/kernel/mm/transparent_hugepage/enabled"
 chk "overcommit_memory=1" test "$(sysctl -n vm.overcommit_memory)" = "1"
+chk "cron ativo" systemctl is-active --quiet cron
+chk "crontab do ISPConfig (server.sh)" bash -c "crontab -l 2>/dev/null | grep -q ispconfig/server/server.sh"
+chk "sysstat ativo" systemctl is-active --quiet sysstat
 chk "irqbalance ativo" systemctl is-active --quiet irqbalance
 chk "rp_filter=2" test "$(sysctl -n net.ipv4.conf.all.rp_filter)" = "2"
 chk "nofile global 65535" bash -c "systemctl show -p DefaultLimitNOFILE | grep -q 65535"

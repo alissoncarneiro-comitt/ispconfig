@@ -36,6 +36,7 @@ Credenciais geradas (ISPConfig, MariaDB, Redis): `/root/.ispconfig-credentials` 
 | 52 cloudflare | `CF-Connecting-IP` como IP real (ranges oficiais, só para conexões da CF); `CLOUDFLARE_ONLY=y` limita a 443 à CF (a 80 fica aberta p/ Let's Encrypt); atualização semanal |
 | 55 redis | **2 instâncias com senha**, só localhost: **cache** `:6379` (allkeys-lru, sem persistência) e **filas** `:6380` (noeviction + AOF); `php-redis`, `igbinary` |
 | 60 fail2ban | sshd + recidive, backend systemd |
+| 65 cron | `cron` garantido, **`sysstat` ligado** (vem desligado no Debian), alerta diário de disco ≥85%, confere os crons do ISPConfig; guia em `docs/CRON.md` |
 | 70 backup | rclone **crypt** + dump de bancos + retenção, cron 03:00 |
 | 80 docker | `docker.io` + compose (opcional). **Portas publicadas ignoram o ufw** → `-p 127.0.0.1:PORTA:PORTA` |
 | 85 pm2 | Node + PM2 com usuário próprio (opcional, `INSTALL_PM2=y`) |
