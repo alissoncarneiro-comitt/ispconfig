@@ -10,4 +10,15 @@ npm install -g pm2@6
 sudo -u pm2app -H env PATH="$PATH" pm2 --version >/dev/null
 env PATH="$PATH" pm2 startup systemd -u pm2app --hp /home/pm2app >/dev/null
 systemctl enable pm2-pm2app >/dev/null 2>&1 || true
+install -d -o pm2app -g pm2app -m 750 /home/pm2app/logs
+cat > /etc/logrotate.d/pm2app <<'LR'
+/home/pm2app/logs/*.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
+LR
 info "PM2 OK. Apps em /home/pm2app (como: sudo -u pm2app pm2 start app.js --name meuapp; pm2 save). Escute em 127.0.0.1 e use nginx/snippets/node-proxy.conf."
