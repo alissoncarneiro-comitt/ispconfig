@@ -7,12 +7,22 @@ ROOT="${1:?uso: $0 /caminho/var/www [dias]}"; DAYS="${2:-30}"
 [[ -d "$ROOT" ]] || { echo "Diretorio inexistente: $ROOT" >&2; exit 1; }
 sec() { printf '\n==== %s ====\n' "$*"; }
 
-sec "1. PHP dentro de uploads (nao deveria existir)"
-find "$ROOT" -type f -iname '*.php*' -path '*/wp-content/uploads/*' 2>/dev/null | head -100
+sec "1. PHP dentro de uploads (ignora index.php stub de plugin com <=80 bytes)"
+find "$ROOT" -type f -iname '*.php*' -path '*/wp-content/uploads/*' 2>/dev/null | while read -r f; do
+  [[ "$(basename "$f")" == index.php && "$(wc -c <"$f")" -le 80 ]] && continue
+  echo "$f"
+done | head -200
 
-sec "2. Nomes aleatorios (6-10 chars, misto/maiusculas) em wp-includes, wp-admin e wp-content"
-find "$ROOT" -type f -regextype posix-extended -regex '.*/(wp-includes|wp-admin|wp-content)/.*/[A-Za-z0-9]{6,10}\.php' 2>/dev/null \
-  | grep -E '/[A-Za-z0-9]*([A-Z][a-z0-9]*[A-Z]|[0-9][A-Za-z]*[A-Z]|[a-z][A-Z])[A-Za-z0-9]*\.php$' | head -100
+sec "2. Nomes aleatorios (6-10 chars) em wp-includes, wp-admin, mu-plugins e uploads (exclui bibliotecas e nomes PascalCase)"
+find "$ROOT" -type f -regextype posix-extended \
+  -regex '.*/(wp-includes|wp-admin|wp-content/mu-plugins|wp-content/uploads)/.*[A-Za-z0-9]{6,10}\.php' 2>/dev/null \
+  | grep -vE '/(vendor|sodium_compat|PHPMailer|SimplePie|Requests|ID3|Text|IXR|pomo|js_composer|smile_fonts)/' \
+  | while read -r f; do n=$(basename "$f" .php)
+      [[ "$n" =~ ^[A-Za-z0-9]{6,10}$ ]] || continue
+      [[ "$n" =~ ^[A-Z][a-z0-9]+([A-Z][a-z0-9]+)*$ ]] && continue   # PascalCase = classe PHP normal
+      [[ "$n" =~ ^[a-z0-9]+$ && ! "$n" =~ [0-9] ]] && continue       # so minusculas = palavra normal
+      echo "$f"
+    done | head -200
 
 sec "3. Padroes tipicos de webshell / ofuscacao"
 grep -rIlE --include='*.php' --include='*.phtml' --include='*.php5' \
