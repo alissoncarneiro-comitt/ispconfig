@@ -26,7 +26,7 @@ load_env() {
   : "${ADMIN_IPS:=}" "${FTP_PASV_RANGE:=40110-40210}" "${DB_RAM_PERCENT:=40}"
   : "${DB_MAX_CONNECTIONS:=300}" "${REDIS_MAXMEMORY:=1gb}" "${FASTCGI_CACHE_SIZE:=2g}"
   : "${PHP_EXTENSIONS:=bcmath gmp intl mbstring xml curl soap zip gd sqlite3 pgsql mysql apcu yaml mongodb igbinary imagick}"
-  : "${WEBMAIL:=y}" "${CLOUDFLARE:=y}" "${CLOUDFLARE_ONLY:=n}" "${INSTALL_DOCKER:=y}" "${INSTALL_PM2:=n}"
+  : "${CPU_GOVERNOR=performance}" "${WEBMAIL:=y}" "${CLOUDFLARE:=y}" "${CLOUDFLARE_ONLY:=n}" "${INSTALL_DOCKER:=y}" "${INSTALL_PM2:=n}"
   : "${INSTALL_MONITORING:=y}" "${PHP_EXTRA_EXTENSIONS:=}" "${NGINX_EXTRA_MODULES:=headers-more-filter dav-ext js geoip2}"
   : "${REDIS_QUEUE_MAXMEMORY:=512mb}" "${BACKUP_REMOTE:=}" "${BACKUP_RETENTION_DAYS:=14}" "${MONIT_ALERT_EMAIL:=}"
 }

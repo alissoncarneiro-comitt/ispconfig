@@ -26,6 +26,7 @@ Credenciais geradas (ISPConfig, MariaDB, Redis): `/root/.ispconfig-credentials` 
 | 00 preflight | Debian 13, systemd, não-WSL, FQDN com registro A = IP local, RAM/disco, portas |
 | 10 base | upgrade, chrony, timezone, hostname/hosts, sysctl (BBR, backlog, keepalive), journald 1G |
 | 12 memória | **zram** (zstd) + swapfile de fallback, **THP=madvise**, dirty pages em bytes, `overcommit=1`, `swappiness=20`, proteção **OOM** (mata PHP antes de MariaDB/nginx) |
+| 13 os-tuning | limites de arquivos (systemd/PAM), hardening de kernel/rede (rp_filter, redirects, kptr, ptrace), governador de CPU `performance`, `irqbalance`, `smartmontools` (disco único, sem RAID), `needrestart` automático, TRIM em SSD |
 | 15 firewall | ufw (dono único; autoinstaller roda com `--no-firewall`): 80/443/21/FTP passivo/53; SSH, 8080, 8081 só `ADMIN_IPS` |
 | 19 reboot-gate | se o `full-upgrade` trouxe kernel novo, pausa (exit 75): reinicie e rode `./install.sh` de novo |
 | 20 ispconfig | `get.ispconfig.org` com `--use-nginx --use-php=8.4,8.5 --monit`, SSH hardening (se houver chave), unattended-upgrades; grava `/root/.my.cnf` |
