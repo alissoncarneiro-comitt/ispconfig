@@ -89,7 +89,7 @@ Instaladas por versão via apt (Sury) conforme `PHP_EXTENSIONS`; pacote inexiste
 
 ## Migração do servidor antigo (Debian 10)
 
-Veja `docs/MIGRATION.md` e `migration/backup-old-server.sh`.
+Veja `docs/MIGRATION.md` (guia de restauração; o backup do servidor antigo é feito por fora).
 
 ## Pendente
 
