@@ -10,12 +10,14 @@ ufw default allow outgoing >/dev/null
 # Portas publicas
 for p in 21/tcp "${FTP_PASV_RANGE/-/:}/tcp"; do ufw allow "$p" >/dev/null; done
 if [[ "$CLOUDFLARE_ONLY" == "y" ]]; then
-  # 80/443 so a partir da Cloudflare (lista oficial). Falha forte para nao abrir/fechar por engano.
+  # 443 so a partir da Cloudflare (lista oficial). A 80 fica ABERTA: o Let's Encrypt (HTTP-01) precisa dela
+  # para nomes em nuvem cinza (hostname do servidor, mail). Falha forte para nao abrir/fechar por engano.
+  ufw allow 80/tcp >/dev/null
   for fam in ips-v4 ips-v6; do
     list=$(curl -fsS --max-time 20 "https://www.cloudflare.com/${fam}") || err "Nao consegui baixar ${fam} da Cloudflare"
     while read -r cidr; do
       [[ $cidr =~ ^[0-9a-fA-F:.]+/[0-9]+$ ]] || err "CIDR invalido da Cloudflare: $cidr"
-      ufw allow from "$cidr" to any port 80,443 proto tcp >/dev/null
+      ufw allow from "$cidr" to any port 443 proto tcp >/dev/null
     done <<<"$list"
   done
 else
