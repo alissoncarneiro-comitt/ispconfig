@@ -4,7 +4,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 require_root; load_env
 
 DEST=/etc/mysql/mariadb.conf.d/99-hosting.cnf
-ram=$(ram_mb)
+ram=$(ram_mb); DB_SQL_MODE="${DB_SQL_MODE:-NO_ENGINE_SUBSTITUTION}"
 bp=$(( ram * DB_RAM_PERCENT / 100 )); [[ $bp -lt 256 ]] && bp=256
 # regra pratica: log de redo ~ 1/12 do buffer pool, entre 256M e 2G
 log=$(( bp / 12 )); [[ $log -lt 256 ]] && log=256; [[ $log -gt 2048 ]] && log=2048
@@ -21,6 +21,12 @@ cat > "$DEST" <<CNF
 [mysqld]
 bind-address                   = 127.0.0.1
 character-set-server           = utf8mb4
+# Compatibilidade com dumps/sites do MariaDB 10.5 (padrao do 11.x e uca1400_ai_ci => "Illegal mix of collations")
+collation-server               = utf8mb4_general_ci
+# Servidor antigo roda sql_mode NAO estrito; apps legados quebram em inserts invalidos no modo estrito do 11.x.
+# Endureca depois, site a site: sql_mode = STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+sql_mode                       = ${DB_SQL_MODE}
+wait_timeout                   = 600
 
 # InnoDB (durabilidade total: flush_log_at_trx_commit=1)
 innodb_buffer_pool_size        = ${bp}M

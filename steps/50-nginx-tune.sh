@@ -28,7 +28,7 @@ for d in gzip ssl_protocols ssl_prefer_server_ciphers server_tokens; do
 done
 grep -qE 'include\s+/etc/nginx/conf\.d/\*\.conf' "$NG" || err "nginx.conf nao inclui conf.d/*.conf; ajuste manualmente."
 
-install -d /var/cache/nginx/fastcgi -o www-data -g www-data
+install -d /var/cache/nginx/fastcgi /var/cache/nginx/wordpress -o www-data -g www-data
 install -d /etc/nginx/snippets/ispconfig-stack
 install -m 0644 "${ROOT_DIR}"/nginx/snippets/*.conf /etc/nginx/snippets/ispconfig-stack/
 
@@ -45,7 +45,7 @@ nginx -t || rollback
 # limites de arquivos e workers
 install -d /etc/systemd/system/nginx.service.d
 printf '[Service]\nLimitNOFILE=65535\n' > /etc/systemd/system/nginx.service.d/limits.conf
-sed -i -E 's/^([[:space:]]*)worker_connections[[:space:]]+[0-9]+;/\1worker_connections 4096;/' "$NG"
+sed -i -E 's/^([[:space:]]*)worker_connections[[:space:]]+[0-9]+;/\1worker_connections 16384;/' "$NG"
 grep -q worker_rlimit_nofile "$NG" || sed -i '1i worker_rlimit_nofile 65535;' "$NG"
 nginx -t || rollback
 systemctl daemon-reload && systemctl restart nginx

@@ -18,6 +18,12 @@ bantime.increment = true
 enabled = true
 port    = ${SSH_PORT}
 
+[pure-ftpd]
+enabled  = true
+port     = ftp,ftp-data,ftps
+journalmatch = _SYSTEMD_UNIT=pure-ftpd-mysql.service
+maxretry = 5
+
 [recidive]
 enabled  = true
 backend  = auto

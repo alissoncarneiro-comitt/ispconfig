@@ -31,7 +31,7 @@ Credenciais geradas (ISPConfig, MariaDB, Redis): `/root/.ispconfig-credentials` 
 | 19 reboot-gate | se o `full-upgrade` trouxe kernel novo, pausa (exit 75): reinicie e rode `./install.sh` de novo |
 | 20 ispconfig | `get.ispconfig.org` com `--use-nginx --use-php=8.4,8.5 --monit`, SSH hardening (se houver chave), unattended-upgrades; grava `/root/.my.cnf` |
 | 30 mariadb | `99-hosting.cnf` calculado pela RAM; durabilidade total; só localhost |
-| 40 php | extensões via apt (`PHP_EXTENSIONS`: bcmath gmp intl mbstring xml curl soap zip gd sqlite3 pgsql mysql apcu yaml mongodb igbinary imagick) + `99-hosting.ini`: OPcache 512M (compartilhado entre os sites da versão), JIT, realpath cache, `expose_php=Off`, timezone |
+| 40 php | extensões via apt (`PHP_EXTENSIONS`: bcmath gmp intl mbstring xml curl soap zip gd sqlite3 pgsql mysql apcu yaml mongodb igbinary imagick) + `99-hosting.ini`: `max_execution_time` 300s, upload 100M, OPcache 512M (compartilhado entre os sites da versão), JIT, realpath cache, `expose_php=Off`, timezone |
 | 50 nginx | gzip + Brotli (pacote Debian), cache de navegador por tipo, `open_file_cache`, zona FastCGI cache, snippets |
 | 52 cloudflare | `CF-Connecting-IP` como IP real (ranges oficiais, só para conexões da CF); `CLOUDFLARE_ONLY=y` limita a 443 à CF (a 80 fica aberta p/ Let's Encrypt); atualização semanal |
 | 55 redis | **2 instâncias com senha**, só localhost: **cache** `:6379` (allkeys-lru, sem persistência) e **filas** `:6380` (noeviction + AOF); `php-redis`, `igbinary` |
