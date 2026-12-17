@@ -58,7 +58,7 @@ SYS
 sysctl --system >/dev/null
 
 info "Protecao OOM: OOM killer mata PHP/workers antes de banco/web"
-for u in mariadb:-800 nginx:-500 redis-server:-400 ssh:-900; do
+for u in mariadb:-800 nginx:-500 redis-server:-400 redis-server@cache:-400 redis-server@queue:-400 ssh:-900; do
   svc=${u%%:*}; score=${u##*:}
   install -d "/etc/systemd/system/${svc}.service.d"
   printf '[Service]\nOOMScoreAdjust=%s\n' "$score" > "/etc/systemd/system/${svc}.service.d/oom.conf"

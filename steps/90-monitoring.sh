@@ -16,7 +16,7 @@ printf '[client]\nuser=exporter\npassword=%s\nhost=127.0.0.1\n' "$EXPPW" > /etc/
 chown root:prometheus /etc/prometheus/mysqld-exporter.cnf; chmod 640 /etc/prometheus/mysqld-exporter.cnf
 
 # --- senha do Redis cache para o redis exporter ---
-RPW=$(awk '/^requirepass /{print $2}' /etc/redis/local.conf 2>/dev/null | head -1 || true)
+RPW=$(awk '/^requirepass /{print $2}' /etc/redis/redis-cache.conf 2>/dev/null | head -1 || true)
 install -d /etc/systemd/system/prometheus-redis-exporter.service.d
 printf 'REDIS_PASSWORD=%s\n' "${RPW}" > /etc/prometheus/redis-exporter.env
 chown root:prometheus /etc/prometheus/redis-exporter.env; chmod 640 /etc/prometheus/redis-exporter.env
@@ -27,7 +27,7 @@ echo 'ARGS="--web.listen-address=127.0.0.1:9090 --storage.tsdb.retention.time=30
 echo 'ARGS="--web.listen-address=127.0.0.1:9100"' > /etc/default/prometheus-node-exporter
 echo 'ARGS="--config.my-cnf=/etc/prometheus/mysqld-exporter.cnf --web.listen-address=127.0.0.1:9104"' > /etc/default/prometheus-mysqld-exporter
 echo 'ARGS="--nginx.scrape-uri=http://127.0.0.1:8088/nginx_status --web.listen-address=127.0.0.1:9113"' > /etc/default/prometheus-nginx-exporter
-echo 'ARGS="--redis.addr=redis://127.0.0.1:6379 --web.listen-address=127.0.0.1:9121"' > /etc/default/prometheus-redis-exporter
+echo 'ARGS="--redis.addr=redis://127.0.0.1:6381 --web.listen-address=127.0.0.1:9121"' > /etc/default/prometheus-redis-exporter
 
 [[ -f /etc/prometheus/prometheus.yml.orig ]] || cp -a /etc/prometheus/prometheus.yml /etc/prometheus/prometheus.yml.orig
 cat > /etc/prometheus/prometheus.yml <<'YML'

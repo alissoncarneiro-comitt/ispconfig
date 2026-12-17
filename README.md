@@ -34,7 +34,7 @@ Credenciais geradas (ISPConfig, MariaDB, Redis): `/root/.ispconfig-credentials` 
 | 40 php | extensões via apt (`PHP_EXTENSIONS`: bcmath gmp intl mbstring xml curl soap zip gd sqlite3 pgsql mysql apcu yaml mongodb igbinary imagick) + `99-hosting.ini`: `max_execution_time` 300s, upload 100M, OPcache 512M (compartilhado entre os sites da versão), JIT, realpath cache, `expose_php=Off`, timezone |
 | 50 nginx | gzip + Brotli (pacote Debian), cache de navegador por tipo, `open_file_cache`, zona FastCGI cache, snippets |
 | 52 cloudflare | `CF-Connecting-IP` como IP real (ranges oficiais, só para conexões da CF); `CLOUDFLARE_ONLY=y` limita a 443 à CF (a 80 fica aberta p/ Let's Encrypt); atualização semanal |
-| 55 redis | **2 instâncias com senha**, só localhost: **cache** `:6379` (allkeys-lru, sem persistência) e **filas** `:6380` (noeviction + AOF); `php-redis`, `igbinary` |
+| 55 redis | **2 instâncias com senha**, só localhost: **cache** `:6381` (allkeys-lru, sem persistência) e **filas** `:6380` (noeviction + AOF); a `:6379` é do Rspamd e não é alterada; `php-redis`, `igbinary` |
 | 60 fail2ban | sshd + recidive, backend systemd |
 | 65 cron | `cron` garantido, **`sysstat` ligado** (vem desligado no Debian), alerta diário de disco ≥85%, confere os crons do ISPConfig; guia em `docs/CRON.md` |
 | 70 backup | rclone **crypt** + dump de bancos + retenção, cron 03:00 |

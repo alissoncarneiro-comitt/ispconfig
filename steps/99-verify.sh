@@ -8,7 +8,7 @@ bad()  { printf '  \033[31mFALHA\033[0m %s\n' "$*"; fail=1; }
 chk()  { local d=$1; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else bad "$d"; fi; }
 
 info "Servicos"
-for s in nginx mariadb redis-server redis-server@queue fail2ban chrony ufw thp-madvise; do chk "$s ativo" systemctl is-active --quiet "$s"; done
+for s in nginx mariadb redis-server redis-server@cache redis-server@queue fail2ban chrony ufw thp-madvise; do chk "$s ativo" systemctl is-active --quiet "$s"; done
 for v in $(php_versions_list); do chk "php$v-fpm ativo" systemctl is-active --quiet "php$v-fpm"; done
 [[ "$INSTALL_DNS" == "y" ]] && chk "bind9 ativo" systemctl is-active --quiet named
 [[ "$INSTALL_MONIT" == "y" ]] && chk "monit ativo" systemctl is-active --quiet monit
@@ -25,8 +25,8 @@ for v in $(php_versions_list); do chk "php-fpm$v -t" /usr/sbin/php-fpm$v -t; don
 chk "hostname -f = ${SERVER_FQDN}" test "$(hostname -f)" = "$SERVER_FQDN"
 chk "ufw ativo" bash -c "ufw status | grep -q 'Status: active'"
 chk "MariaDB so em 127.0.0.1" bash -c "! ss -ltn | grep -E '(0\.0\.0\.0|\[::\]):3306'"
-chk "Redis so em localhost" bash -c "! ss -ltn | grep -E '(0\.0\.0\.0|\[::\]):6379'"
-chk "Redis cache exige senha" bash -c "redis-cli -p 6379 ping 2>&1 | grep -q NOAUTH"
+chk "Redis so em localhost" bash -c "! ss -ltn | grep -E '(0\.0\.0\.0|\[::\]):(6379|6380|6381)'"
+chk "Redis cache exige senha" bash -c "redis-cli -p 6381 ping 2>&1 | grep -q NOAUTH"
 chk "Redis queue exige senha" bash -c "redis-cli -p 6380 ping 2>&1 | grep -q NOAUTH"
 chk "zram ativo" bash -c "swapon --show=NAME --noheadings | grep -q zram"
 chk "THP = madvise" bash -c "grep -q '\\[madvise\\]' /sys/kernel/mm/transparent_hugepage/enabled"
