@@ -17,6 +17,7 @@ if [[ "$INSTALL_MAIL" == "y" ]]; then for s in postfix dovecot rspamd; do chk "$
 [[ "$INSTALL_PM2" == "y" ]] && chk "pm2 habilitado no boot (sobe com o 1o app salvo)" systemctl is-enabled --quiet pm2-pm2app
 if [[ "$INSTALL_MONITORING" == "y" ]]; then for s in prometheus prometheus-node-exporter prometheus-mysqld-exporter prometheus-nginx-exporter prometheus-redis-exporter grafana-server; do chk "$s ativo" systemctl is-active --quiet "$s"; done
   chk "monitoring so em localhost" bash -c "! ss -ltnH | awk '{print \$4}' | grep -E '^(0\\.0\\.0\\.0|\\[::\\]|\\*):(9090|9100|9104|9113|9121|3030)\$'"; fi
+[[ -n "$GRAFANA_FQDN" ]] && chk "Grafana HTTPS responde (403 de fora do ADMIN_IPS = restricao ok)" bash -c "curl -sk -m 8 -o /dev/null -w '%{http_code}' --resolve ${GRAFANA_FQDN}:443:127.0.0.1 https://${GRAFANA_FQDN}/ | grep -qE '^(302|403)'"
 [[ "$CLOUDFLARE" == "y" ]] && chk "Cloudflare real-IP configurado" test -s /etc/nginx/conf.d/05-cloudflare-realip.conf
 
 info "Configuracao"

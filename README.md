@@ -41,6 +41,7 @@ Credenciais geradas (ISPConfig, MariaDB, Redis): `/root/.ispconfig-credentials` 
 | 80 docker | `docker.io` + compose (opcional). **Portas publicadas ignoram o ufw** → `-p 127.0.0.1:PORTA:PORTA` |
 | 85 pm2 | Node + PM2 com usuário próprio (opcional, `INSTALL_PM2=y`) |
 | 90 monitoring | Prometheus + exporters (node, mysql, nginx, redis) do Debian + Grafana (repo oficial), **tudo em 127.0.0.1** |
+| 91 grafana-proxy | Grafana em `https://GRAFANA_FQDN` (vhost próprio, Let's Encrypt via acme.sh do ISPConfig, **só para `ADMIN_IPS`**, sem porta nova). DNS em nuvem cinza |
 | 99 verify | checagens (serviços, `nginx -t`, `php-fpm -t`, portas públicas, BBR, gzip) |
 
 ## Economia de banda e cache (resumo; detalhes em `docs/TUNING.md`)
