@@ -1,3 +1,9 @@
 config/env
 *.log
 .claude/
+
+# docs locais (so prompt.md e versionado)
+docs/*
+!docs/prompt.md
+__pycache__/
+*.pyc
