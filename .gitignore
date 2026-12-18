@@ -7,3 +7,6 @@ docs/*
 !docs/prompt.md
 __pycache__/
 *.pyc
+
+# mu-plugins nao versionados
+wordpress/mu-plugins/
