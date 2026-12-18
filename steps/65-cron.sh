@@ -32,4 +32,4 @@ if [[ -d /usr/local/ispconfig ]]; then
   if crontab -l 2>/dev/null | grep -q "ispconfig/server/server.sh"; then info "Crons do ISPConfig presentes no crontab do root."
   else warn "crontab do root sem server.sh do ISPConfig: o painel nao aplicara mudancas. Reexecute o passo 20 / ispconfig_update.sh."; fi
 fi
-info "Cron OK. Cron jobs por site (Laravel schedule, workers): veja docs/CRON.md"
+info "Cron OK. Cron jobs por site (Laravel schedule, workers): cadastre em Sites > Cron Jobs no painel"
